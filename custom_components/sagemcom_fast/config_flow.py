@@ -42,9 +42,9 @@ async def async_validate_input(
 
         # The Telekom Sagemcom F@st 5670 AX V2 uses SHA512.
         # Avoid probing MD5 first to prevent login lockouts.
-        encryption_method = EncryptionMethod.SHA512
-        data[CONF_ENCRYPTION_METHOD] = encryption_method
-        LOGGER.debug("Using configured encryption method: %s", encryption_method)
+    encryption_method = EncryptionMethod.SHA512
+    data[CONF_ENCRYPTION_METHOD] = encryption_method
+    LOGGER.debug("Using configured encryption method: %s", encryption_method)
 
     # Validate with the same client setup the config entry will use.
     client, owned_session = create_client(
