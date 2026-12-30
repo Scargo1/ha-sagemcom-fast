@@ -13,8 +13,7 @@ from homeassistant.const import (
     CONF_VERIFY_SSL,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from sagemcom_api.client import SagemcomClient
+from sagemcom_api.enums import EncryptionMethod
 from sagemcom_api.exceptions import (
     AccessRestrictionException,
     AuthenticationException,
@@ -41,21 +40,11 @@ async def async_validate_input(
     host = data[CONF_HOST]
     ssl = data[CONF_SSL]
 
-    session = async_get_clientsession(hass, data[CONF_VERIFY_SSL])
-
-    client = SagemcomClient(
-        host=host,
-        username=username,
-        password=password,
-        session=session,
-        ssl=ssl,
-    )
-
-    encryption_method = await client.get_encryption_method()
-    if encryption_method is None:
-        raise AuthenticationException("No login method accepted the credentials")
-    data[CONF_ENCRYPTION_METHOD] = encryption_method
-    LOGGER.debug("Detected encryption method: %s", encryption_method)
+        # The Telekom Sagemcom F@st 5670 AX V2 uses SHA512.
+        # Avoid probing MD5 first to prevent login lockouts.
+        encryption_method = EncryptionMethod.SHA512
+        data[CONF_ENCRYPTION_METHOD] = encryption_method
+        LOGGER.debug("Using configured encryption method: %s", encryption_method)
 
     # Validate with the same client setup the config entry will use.
     client, owned_session = create_client(
